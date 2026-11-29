@@ -23,6 +23,9 @@ dependencies { // 使用するライブラリを定義する
     developmentOnly 'org.springframework.boot:spring-boot-devtools' // 開発時の再起動を支援する
     testImplementation 'org.springframework.boot:spring-boot-starter-test' // テスト用のライブラリを使用する
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher' // JUnitテストを起動できるようにする
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	runtimeOnly 'com.mysql:mysql-connector-j'
+    
 } // 依存関係の定義を終了する
 
 tasks.named('test') { // Gradleのtestタスクを設定する
