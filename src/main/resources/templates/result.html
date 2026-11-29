@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>あいさつ</title>
+</head>
+<body>
+<h1>こんにちは、<span th:text="${name}">名前</span>さん！</h1>
+<p><a th:href="@{/}">トップページに戻る</a></p>
+</body>
+</html>
