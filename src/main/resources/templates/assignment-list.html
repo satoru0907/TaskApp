@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>課題一覧</title>
+</head>
+<body>
+<h1>課題一覧</h1>
+<table border="1">
+  <tr><th>授業名</th><th>課題名</th><th>内容</th><th>締切</th><th>状態</th></tr>
+  <tr th:each="task : ${assignmentList}">
+    <td th:text="${task.courseName}">授業名</td>
+    <td th:text="${task.title}">課題名</td>
+    <td th:text="${task.description}">内容</td>
+    <td th:text="${#temporals.format(task.deadline, 'yyyy/MM/dd HH:mm')}">締切</td>
+    <td>
+      <span th:if="${task.submitted}">提出済</span>
+      <span th:unless="${task.submitted}">未提出</span>
+    </td>
+  </tr>
+</table>
+<p><a th:href="@{/}">トップページに戻る</a></p>
+</body>
+</html>

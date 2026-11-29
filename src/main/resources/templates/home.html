@@ -2,10 +2,14 @@
 <html lang="ja" xmlns:th="http://thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>TaskApp - ホーム</title>
+<title>TaskApp</title>
 </head>
 <body>
-<h1>TaskApp へようこそ！</h1>
-<p>タスク管理アプリケーションのトップページです。</p>
+<h1>TaskApp</h1>
+<form th:action="@{/hello}" method="post">
+  <label>名前：<input type="text" name="name" required></label>
+  <button type="submit">送信</button>
+</form>
+<p><a th:href="@{/assignments}">課題一覧を見る</a></p>
 </body>
 </html>
