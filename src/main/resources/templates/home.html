@@ -7,9 +7,10 @@
 <body>
 <h1>TaskApp</h1>
 <form th:action="@{/hello}" method="post">
-  <label>名前：<input type="text" name="name" required></label>
-  <button type="submit">送信</button>
+<label>名前：<input type="text" name="name" required></label>
+<button type="submit">送信</button>
 </form>
+<p><a th:href="@{/login}">ログイン</a></p>
 <p><a th:href="@{/assignments}">課題一覧を見る</a></p>
 </body>
 </html>
