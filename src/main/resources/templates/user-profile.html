@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>ユーザ情報変更</title>
+</head>
+<body>
+<h1>ユーザ情報の変更</h1>
+<p th:if="${error}" th:text="${error}"></p>
+<form th:action="@{/profile}" method="post">
+<p>ユーザ名</p>
+<input type="text" name="name" th:value="${user.name}" maxlength="100" required>
+<p>メールアドレス</p>
+<input type="email" name="email" th:value="${user.email}" maxlength="255" required>
+<p>現在のパスワード（必須）</p>
+<input type="password" name="currentPassword" required autocomplete="current-password">
+<p>新しいパスワード（変更する場合のみ）</p>
+<input type="password" name="newPassword" autocomplete="new-password">
+<p>新しいパスワード（確認）</p>
+<input type="password" name="confirmPassword" autocomplete="new-password">
+<p><button type="submit">変更内容を保存</button></p>
+</form>
+<p><a th:href="@{/assignments}">課題一覧に戻る</a></p>
+</body>
+</html>

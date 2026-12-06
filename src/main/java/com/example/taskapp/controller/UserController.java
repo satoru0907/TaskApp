@@ -1,69 +1,139 @@
-package com.example.taskapp.controller; // Controller用パッケージを指定する
+package com.example.taskapp.controller;
 
-import java.nio.charset.StandardCharsets; // UTF-8のバイト数を調べるために読み込む
-import java.util.Locale; // 小文字変換のロケールを指定するために読み込む
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
-import org.springframework.dao.DuplicateKeyException; // 重複メールの例外処理に使用する
-import org.springframework.security.crypto.password.PasswordEncoder; // パスワードをハッシュ化する
-import org.springframework.stereotype.Controller; // Controllerとして登録する
-import org.springframework.ui.Model; // HTMLへエラーを渡す
-import org.springframework.web.bind.annotation.GetMapping; // GETのURLを指定する
-import org.springframework.web.bind.annotation.PostMapping; // POSTのURLを指定する
-import org.springframework.web.bind.annotation.RequestParam; // フォーム入力を取得する
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
-import com.example.taskapp.dao.UserDao; // ユーザ用DAOを読み込む
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-@Controller // Spring MVCのControllerとして登録する
-public class UserController { // ユーザ管理用Controllerを定義する
-	private final UserDao dao; // DAOを保持する
-	private final PasswordEncoder passwordEncoder; // ハッシュ化オブジェクトを保持する
+import com.example.taskapp.dao.UserDao;
+import com.example.taskapp.model.User;
 
-	public UserController(UserDao dao, PasswordEncoder passwordEncoder) { // Springから必要なオブジェクトを受け取る
-		this.dao = dao; // DAOを保存する
-		this.passwordEncoder = passwordEncoder; // PasswordEncoderを保存する
-	} // コンストラクタを終了する
+@Controller
+public class UserController {
+    private final UserDao dao;
+    private final PasswordEncoder passwordEncoder;
 
-	@GetMapping("/login") // ログイン画面のURLを指定する
-	public String login() { // ログイン画面を表示する
-		return "login"; // login.htmlを表示する
-	} // loginメソッドを終了する
+    public UserController(UserDao dao, PasswordEncoder passwordEncoder) {
+        this.dao = dao;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-	@GetMapping("/register") // ユーザ登録画面のURLを指定する
-	public String showRegister() { // 登録画面を表示する
-		return "user-register"; // user-register.htmlを表示する
-	} // showRegisterメソッドを終了する
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
 
-	@PostMapping("/register") // ユーザ登録のPOSTを受け取る
-	public String register(@RequestParam("name") String name, // 氏名を受け取る
-			@RequestParam("email") String email, // メールアドレスを受け取る
-			@RequestParam("password") String password, // パスワードを受け取る
-			@RequestParam("confirmPassword") String confirmPassword, // 確認用パスワードを受け取る
-			Model model) { // エラー表示用Modelを受け取る
-		name = name.trim(); // 名前の空白を除去する
-		email = email.trim().toLowerCase(Locale.ROOT); // メールアドレスを小文字にする
-		if (name.isEmpty() || name.length() > 100 || email.isEmpty() || email.length() > 255 || !email.contains("@")) { // 入力の形式を簡単に検証する
-			model.addAttribute("error", "名前またはメールアドレスが正しくありません"); // エラーをModelに登録する
-			return "user-register"; // 登録画面を再表示する
-		} // if文を終了する
-		if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) { // 8文字以上・UTF-8で72バイト以内か調べる
-			model.addAttribute("error", "パスワードは8文字以上，72バイト以内にしてください"); // 入力エラーを設定する
-			return "user-register"; // 登録画面を再表示する
-		} // if文を終了する
-		if (!password.equals(confirmPassword)) { // 確認用パスワードと一致するか調べる
-			model.addAttribute("error", "パスワードが一致しません"); // エラーをModelへ設定する
-			return "user-register"; // 登録画面を再表示する
-		} // if文を終了する
-		if (dao.findByEmail(email) != null) { // 同じメールアドレスが存在するか調べる
-			model.addAttribute("error", "既に登録されているメールアドレスです"); // 重複エラーを表示する
-			return "user-register"; // 登録画面を再表示する
-		} // if文を終了する
-		String encodedPassword = passwordEncoder.encode(password); // BCryptでハッシュ化する
-		try { // 同時登録による重複にも対応する
-			dao.addUser(name, email, encodedPassword); // 新しいユーザを登録する
-		} catch (DuplicateKeyException e) { // 重複登録の例外を処理する
-			model.addAttribute("error", "既に登録されているメールアドレスです"); // 重複メッセージを設定する
-			return "user-register"; // 登録画面を再表示する
-		} // try-catchを終了する
-		return "redirect:/login?registered"; // 登録後はログイン画面へ移動する
-	} // registerメソッドを終了する
-} // UserControllerクラスを終了する
+    @GetMapping("/register")
+    public String showRegister() {
+        return "user-register";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestParam("name") String name,
+                           @RequestParam("email") String email,
+                           @RequestParam("password") String password,
+                           @RequestParam("confirmPassword") String confirmPassword,
+                           Model model) {
+        name = name.trim();
+        email = email.trim().toLowerCase(Locale.ROOT);
+        if (name.isEmpty() || name.length() > 100 || email.isEmpty() || email.length() > 255 || !email.contains("@")) {
+            model.addAttribute("error", "名前またはメールアドレスが正しくありません");
+            return "user-register";
+        }
+        if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            model.addAttribute("error", "パスワードは8文字以上，72バイト以内にしてください");
+            return "user-register";
+        }
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute("error", "パスワードが一致しません");
+            return "user-register";
+        }
+        if (dao.findByEmail(email) != null) {
+            model.addAttribute("error", "既に登録されているメールアドレスです");
+            return "user-register";
+        }
+        String encodedPassword = passwordEncoder.encode(password);
+        try {
+            dao.addUser(name, email, encodedPassword);
+        } catch (DuplicateKeyException e) {
+            model.addAttribute("error", "既に登録されているメールアドレスです");
+            return "user-register";
+        }
+        return "redirect:/login?registered";
+    }
+
+    @GetMapping("/profile")
+    public String profile(Authentication authentication, Model model) {
+        User user = dao.findByEmail(authentication.getName());
+        if (user == null) {
+            throw new IllegalStateException("ユーザが存在しません");
+        }
+        model.addAttribute("user", user);
+        return "user-profile";
+    }
+
+    @PostMapping("/profile")
+    public String updateProfile(@RequestParam("name") String name,
+                                @RequestParam("email") String email,
+                                @RequestParam("currentPassword") String currentPassword,
+                                @RequestParam("newPassword") String newPassword,
+                                @RequestParam("confirmPassword") String confirmPassword,
+                                Authentication authentication,
+                                HttpServletRequest request,
+                                HttpServletResponse response,
+                                Model model) {
+        User user = dao.findByEmail(authentication.getName());
+        if (user == null) {
+            throw new IllegalStateException("ユーザが存在しません");
+        }
+        name = name.trim();
+        email = email.trim().toLowerCase(Locale.ROOT);
+        if (name.isEmpty() || name.length() > 100 || email.isEmpty() || email.length() > 255 || !email.contains("@")) {
+            model.addAttribute("error", "名前またはメールアドレスが正しくありません");
+            model.addAttribute("user", user);
+            return "user-profile";
+        }
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            model.addAttribute("error", "現在のパスワードが違います");
+            model.addAttribute("user", user);
+            return "user-profile";
+        }
+        String password = user.getPassword();
+        if (!newPassword.isEmpty()) {
+            if (newPassword.length() < 8 || newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                model.addAttribute("error", "新しいパスワードは8文字以上，72バイト以内にしてください");
+                model.addAttribute("user", user);
+                return "user-profile";
+            }
+            if (!newPassword.equals(confirmPassword)) {
+                model.addAttribute("error", "新しいパスワードが一致しません");
+                model.addAttribute("user", user);
+                return "user-profile";
+            }
+            password = passwordEncoder.encode(newPassword);
+        }
+        try {
+            int count = dao.updateUser(user.getId(), name, email, password);
+            if (count != 1) {
+                throw new IllegalStateException("更新に失敗しました");
+            }
+        } catch (DuplicateKeyException e) {
+            model.addAttribute("error", "このメールアドレスは使用されています");
+            model.addAttribute("user", user);
+            return "user-profile";
+        }
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        return "redirect:/login?updated";
+    }
+}
